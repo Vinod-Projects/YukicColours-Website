@@ -1,0 +1,24 @@
+# Yuki Colours website on the Hostinger VPS (Docker Manager project "yukicolours"),
+# set up the same way as MS Foods.
+# nginx serves the static files in ./site; Traefik adds HTTPS for the hosts below.
+# To publish changes: copy index.html, css, js and images into
+# /docker/yukicolours/site (no restart needed).
+services:
+  web:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.yukicolours.loadbalancer.server.port=80
+      - traefik.http.routers.yukicolours.rule=Host(`yukicolours.srv2242504.hstgr.cloud`)
+      - traefik.http.routers.yukicolours.entrypoints=websecure
+      - traefik.http.routers.yukicolours.tls.certresolver=letsencrypt
+      - traefik.http.routers.yukicolours.service=yukicolours
+      # Turn these on once DNS for yukicolours.vjsolutions.tech points to the VPS,
+      # then run "docker compose up -d". Before that, the HTTPS certificate fails.
+      # - traefik.http.routers.yukicolours-domain.rule=Host(`yukicolours.vjsolutions.tech`)
+      # - traefik.http.routers.yukicolours-domain.entrypoints=websecure
+      # - traefik.http.routers.yukicolours-domain.tls.certresolver=letsencrypt
+      # - traefik.http.routers.yukicolours-domain.service=yukicolours
