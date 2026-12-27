@@ -11,13 +11,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Tammudu+2:wght@600;700;800&family=Oleo+Script+Swash+Caps:wght@700&family=Hind+Guntur:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=3" />
+  <link rel="stylesheet" href="css/style.css?v=10" />
 </head>
 <body>
   <a class="skip" href="#colours">Skip to the colour menu</a>
 
   <div class="notice topbar"><div class="wrap">
-    <p>Order on WhatsApp: <a href="tel:+918688660050">86886 60050</a><span class="topbar__more">. Delivery area and charges are confirmed in chat.</span></p>
+    <p>Order on WhatsApp: <a href="tel:+918688660050">86886 60050</a></p>
+    <p class="topbar__deliver"><b>No delivery charges</b> within Elegance Apartments <span>(no minimum order)</span> and up to 2 km <span>(minimum order ₹99)</span></p>
     <p>Tech partner: <a href="https://vjsolutions.tech/" target="_blank" rel="noopener">VJ Solutions</a></p>
   </div></div>
 
@@ -46,11 +47,11 @@
   </header>
 
   <main>
-    <section class="hero" id="try">
+    <section class="hero">
       <div class="wrap hero__in">
         <div class="hero__text">
           <h1>Colours for every rangoli at your doorstep</h1>
-          <p>Rangoli (muggu) powder in 15 colours. ₹10 for a 200g packet, or ₹20 for 500g of white. Try them here first: pick a colour, then tap a part of the rangoli to fill it.</p>
+          <p>Rangoli (muggu) powder in 15 colours. ₹10 for a 200g (approx) packet, or ₹20 for 500g (approx) of white.</p>
           <div class="palette" id="palette" role="group" aria-label="Pick a colour"></div>
           <p class="picked" id="picked" aria-live="polite"></p>
           <div class="hero__cta">
@@ -59,7 +60,13 @@
             <button class="btn btn--line" id="clear" type="button">Clear</button>
           </div>
         </div>
-        <div class="hero__art" id="rangoli"></div>
+        <div class="hero__side">
+          <div class="try" id="try">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5V4.8a1.8 1.8 0 0 1 3.6 0v5.4l5.2 1a2.4 2.4 0 0 1 1.9 2.8l-.8 4.3a3.6 3.6 0 0 1-3.5 2.9h-3.2a4 4 0 0 1-3.1-1.5L5 14.9a1.7 1.7 0 0 1 2.5-2.2L9 14"/><path d="M5.8 6.2A5.2 5.2 0 0 1 8 1.9M15.8 6.2a5.2 5.2 0 0 0-2.2-4.3"/></svg>
+            <div><h2>Try them here first</h2><p>Pick a colour, then tap a part of the rangoli to fill it.</p></div>
+          </div>
+          <div class="hero__art" id="rangoli"></div>
+        </div>
       </div>
     </section>
 
@@ -74,6 +81,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
             <input id="search" type="search" placeholder="Name or code, e.g. YC-07" autocomplete="off" /></label>
         </div>
+        <ul class="deliver">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2.5 21h19M8 7h4M8 11h4M8 15h4"/></svg><p><b>No delivery charges within Elegance Apartments</b> No minimum order</p></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.2 7-11.7a7 7 0 0 0-14 0c0 5.5 7 11.7 7 11.700z"/><circle cx="12" cy="9.8" r="2.5"/></svg><p><b>No delivery charges up to 2 km distance</b> Minimum order ₹99</p></li>
+        </ul>
         <div class="tabs" id="tabs" role="group" aria-label="Filter colours"></div>
         <p class="sample" id="sampleNote" hidden>Sample prices, to be replaced before launch.</p>
         <div class="grid" id="grid"></div>
@@ -94,9 +105,9 @@
       <div class="wrap">
         <h2>How to order</h2>
         <ol>
-          <li><h3>Pick your colours</h3><p>Colours come in 200g packets for ₹10, and white in 500g packets for ₹20. Set the count with − and +, then add to your cart.</p></li>
-          <li><h3>Send the cart on WhatsApp</h3><p>Your list opens as a ready-made message, with codes, sizes and total.</p></li>
-          <li><h3>Agree delivery and payment</h3><p>We confirm stock, delivery charges and payment with you in the chat.</p></li>
+          <li><h3>Pick your colours</h3><p>Colours come in 200g (approx) packets for ₹10, and white in 500g (approx) packets for ₹20. Press Add for one packet, then use − and + to change how many.</p></li>
+          <li><h3>Send the cart on WhatsApp</h3><p>Choose where to deliver, enter your name and flat or house number, and your list opens as a ready-made message.</p></li>
+          <li><h3>Get it delivered</h3><p>No delivery charges within Elegance Apartments, or up to 2 km on orders of ₹99 or more. Below that, delivery charges may apply. We confirm charges, stock and payment in the chat.</p></li>
         </ol>
       </div>
     </section>
@@ -120,7 +131,7 @@
       </div>
     </div>
     <div class="strip" id="strip" aria-hidden="true"></div>
-    <p class="wrap legal">© <span id="year">2026</span> Yuki Colours</p>
+    <div class="wrap legal"><p>© <span id="year">2026</span> Yuki Colours</p><p>Tech partner: <a href="https://vjsolutions.tech/" target="_blank" rel="noopener">VJ Solutions</a></p></div>
   </footer>
 
   <a class="wa" href="https://wa.me/918688660050?text=Hi%20Yuki%20Colours%2C%20I%20would%20like%20to%20order%20rangoli%20colours." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
@@ -132,12 +143,31 @@
       <h2 id="cartTitle">Your cart</h2>
       <button class="icon-btn" id="cartClose" aria-label="Close cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
+    <div class="cart__scroll">
     <ul class="cart__items" id="cartItems"></ul>
-    <div class="cart__foot">
+    <div class="cart__form">
+      <fieldset class="where" id="where" aria-describedby="whereErr">
+        <legend class="cart__label">Deliver to</legend>
+        <label><input type="radio" name="where" id="whereElegance" value="elegance" required /><span><b>Elegance Apartments</b>No delivery charges</span></label>
+        <label><input type="radio" name="where" id="whereNear" value="near" /><span><b>Within 2 km</b>Free delivery from ₹99</span></label>
+        <p class="cart__err" id="whereErr" hidden>Choose where to deliver</p>
+      </fieldset>
+      <div class="cart__who">
+        <div><label class="cart__label" for="custName">Name</label>
+          <input id="custName" type="text" maxlength="60" autocomplete="name" placeholder="Your name" required aria-describedby="custNameErr" />
+          <p class="cart__err" id="custNameErr" hidden>Enter your name</p></div>
+        <div><label class="cart__label" for="custFlat">Flat / House No.</label>
+          <input id="custFlat" type="text" maxlength="120" autocomplete="off" placeholder="e.g. B2-117" required aria-describedby="custFlatErr" />
+          <p class="cart__err" id="custFlatErr" hidden>Enter your flat or house no.</p></div>
+      </div>
       <label class="cart__label" for="orderNote">Custom order or message (optional)</label>
-      <textarea class="cart__msg" id="orderNote" rows="3" maxlength="600" placeholder="A shade you can't find, a bulk quantity, a date you need it by..."></textarea>
+      <textarea class="cart__msg" id="orderNote" rows="2" maxlength="600" placeholder="A shade you can't find, a bulk quantity, a date you need it by..."></textarea>
+    </div>
+    </div>
+    <div class="cart__foot">
       <p class="cart__total"><span>Total</span><b id="cartTotal">₹0</b></p>
-      <p class="cart__note" id="cartNote"></p>
+      <p class="cart__min" id="cartMin" role="status" hidden></p>
+      <p class="cart__note"><span id="cartNote"></span>Farther than 2 km? <a href="https://wa.me/918688660050?text=Hi%20Yuki%20Colours%2C%20do%20you%20deliver%20farther%20than%202%20km%3F" target="_blank" rel="noopener">Ask us on WhatsApp</a>.</p>
       <button class="btn btn--wa" id="checkout" type="button">Order on WhatsApp</button>
     </div>
   </dialog>
@@ -145,7 +175,7 @@
   <div class="toast" id="toast" role="status"></div>
   <noscript><p class="notice">Turn on JavaScript to see the colour menu, or WhatsApp us on 86886 60050 for the list.</p></noscript>
 
-  <script src="js/products.js?v=2"></script>
-  <script src="js/main.js?v=2"></script>
+  <script src="js/products.js?v=4"></script>
+  <script src="js/main.js?v=8"></script>
 </body>
 </html>

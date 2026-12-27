@@ -7,6 +7,7 @@ const SHOP = {
   // Pack size and price in rupees, for every colour that has no "packs" of its own below.
   // To sell more sizes, add them here, e.g. { "200g": 10, "1kg": 45 }.
   packs: { "200g": 10 },
+  minOrder: 99, // rupees, for no delivery charges up to 2 km. Below it, the cart says charges may apply (also written in index.html)
   pricesAreSamples: false, // true shows "Sample prices" notes on the site
 };
 

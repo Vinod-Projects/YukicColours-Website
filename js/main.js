@@ -5,6 +5,7 @@
   const byCode = Object.fromEntries(COLOURS.map((c) => [c.code, c]));
   const packsOf = (c) => c.packs || SHOP.packs; // White has its own size and price
   const sizesOf = (c) => Object.keys(packsOf(c));
+  const weight = (size) => `${size} (approx)`;
   const rupee = (n) => "₹" + n.toLocaleString("en-IN");
   const photo = (c) => `images/colours/${c.slug}.jpg`;
   const powder = (c) => `background:${c.hex} url(images/texture/${c.slug}.jpg)`;
@@ -77,6 +78,7 @@
     const ring = el.closest("[data-ring]");
     if (!ring) return;
     rings[ring.dataset.ring] = brush;
+    $("rangoli").classList.remove("is-new"); // they have got the idea
     showRangoli();
   }
   $("palette").innerHTML = COLOURS.map((c) =>
@@ -85,6 +87,7 @@
     const b = e.target.closest(".chip");
     if (b) { brush = b.dataset.slug; showBrush(); }
   });
+  $("rangoli").classList.add("is-new");
   $("rangoli").addEventListener("click", (e) => fillRing(e.target));
   $("rangoli").addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fillRing(e.target); }
@@ -122,7 +125,7 @@
   /* ---------- Colour menu ---------- */
   let family = "all", query = "";
   const chosen = {}; // pack size picked per colour, kept while filtering
-  const MAX = 99; // most packets the counter on a card goes up to
+  const MAX = 99; // most packets of one colour and size
 
   $("grid").innerHTML = COLOURS.map((c) => `
     <article class="card" id="${c.slug}" data-code="${c.code}">
@@ -130,8 +133,8 @@
       <h3>${c.name}</h3>
       <div class="codes"><b>${c.code}</b><button type="button" class="hex" data-hex="${c.hex}" aria-label="Copy shade code ${c.hex}"><i style="background:${c.hex}"></i>${c.hex}</button></div>
       ${sizesOf(c).length === 1 ? "" : `<div class="sizes" role="group" aria-label="Pack size">${sizesOf(c).map((s, i) => `<button type="button" class="size" data-size="${s}" aria-pressed="${i === 0}">${s}</button>`).join("")}</div>`}
-      <p class="pack"><span class="pack__size">${sizesOf(c)[0]} packet</span><span class="price">${rupee(packsOf(c)[sizesOf(c)[0]])}</span></p>
-      <div class="buy"><div class="step" role="group" aria-label="Packets of ${c.name}"><button type="button" data-count="-1" aria-label="One less" disabled>−</button><span class="count" aria-live="polite">1</span><button type="button" data-count="1" aria-label="One more">+</button></div><button type="button" class="btn btn--main" data-add aria-label="Add ${c.name} to cart">Add</button></div>
+      <p class="pack"><span class="pack__size">${weight(sizesOf(c)[0])}</span><span class="price">${rupee(packsOf(c)[sizesOf(c)[0]])}</span></p>
+      <div class="buy"><div class="step" role="group" aria-label="Packets of ${c.name}"><button type="button" data-count="-1" aria-label="One less" disabled>−</button><span class="count" aria-live="polite">0</span><button type="button" data-count="1" aria-label="One more">+</button></div><button type="button" class="btn btn--main" data-add aria-label="Add ${c.name} to cart">Add</button></div>
     </article>`).join("");
 
   function showGrid() {
@@ -153,11 +156,15 @@
   $("tabs").addEventListener("click", (e) => { const t = e.target.closest(".tab"); if (t) { family = t.dataset.family; showGrid(); } });
   $("search").addEventListener("input", (e) => { query = e.target.value; if (query) family = "all"; showGrid(); });
 
-  const countOf = (card) => Number(card.querySelector(".count").textContent);
-  function setCount(card, n) {
-    card.querySelector(".count").textContent = n;
-    card.querySelector('[data-count="-1"]').disabled = n <= 1;
-    card.querySelector('[data-count="1"]').disabled = n >= MAX;
+  // The counter on each card is the number of packets in the cart, so the two always agree.
+  const sizeOn = (c) => chosen[c.code] || sizesOf(c)[0];
+  function showCounts() {
+    for (const card of $("grid").children) {
+      const c = byCode[card.dataset.code], n = qtyOf(c.code, sizeOn(c)), count = card.querySelector(".count");
+      if (count.textContent !== String(n)) count.textContent = n; // only real changes are read out
+      card.querySelector('[data-count="-1"]').disabled = n === 0;
+      card.querySelector(".step").classList.toggle("is-on", n > 0);
+    }
   }
   $("grid").addEventListener("click", async (e) => {
     const card = e.target.closest(".card"), btn = e.target.closest("button");
@@ -166,18 +173,19 @@
     if (btn.dataset.size) {
       chosen[c.code] = btn.dataset.size;
       for (const b of card.querySelectorAll(".size")) b.setAttribute("aria-pressed", b === btn);
-      card.querySelector(".pack__size").textContent = `${btn.dataset.size} packet`;
+      card.querySelector(".pack__size").textContent = weight(btn.dataset.size);
       card.querySelector(".price").textContent = rupee(packsOf(c)[btn.dataset.size]);
-    } else if (btn.dataset.count) {
-      setCount(card, countOf(card) + Number(btn.dataset.count));
+      showCounts();
     } else if (btn.dataset.hex) {
       try { await navigator.clipboard.writeText(c.hex); toast(`${c.hex} copied`); }
       catch { toast(`${c.name} is ${c.hex}`); }
     } else {
-      const size = chosen[c.code] || sizesOf(c)[0], n = countOf(card);
-      add(c.code, size, n); saveCart();
-      setCount(card, 1);
-      toast(`${n} x ${c.name} (${size}) added`);
+      // Add and + put one more packet in the cart; - takes one out.
+      const size = sizeOn(c), n = qtyOf(c.code, size) + Number(btn.dataset.count || 1);
+      const ok = setQty(c.code, size, n);
+      saveCart();
+      if (ok) toast(n ? `${c.name}: ${n} ${n === 1 ? "packet" : "packets"} in cart` : `${c.name} removed from cart`);
+      if (!n) card.querySelector("[data-add]").focus(); // - is now switched off
     }
   });
 
@@ -209,16 +217,22 @@
       .filter((l) => byCode[l.code] && packsOf(byCode[l.code])[l.size] !== undefined && Number.isInteger(l.qty) && l.qty > 0);
   } catch { cart = []; }
 
-  function add(code, size, n = 1) {
-    const line = cart.find((l) => l.code === code && l.size === size);
-    if (line) line.qty += n;
+  const lineOf = (code, size) => cart.findIndex((l) => l.code === code && l.size === size);
+  const qtyOf = (code, size) => cart[lineOf(code, size)]?.qty || 0;
+  // Every change to the cart goes through here. Returns false if the limit was reached.
+  function setQty(code, size, n) {
+    const i = lineOf(code, size);
+    if (n > MAX && n > qtyOf(code, size)) { toast(`For more than ${MAX} packets, write it in the message box in your cart`); return false; }
+    if (n < 1) { if (i >= 0) cart.splice(i, 1); }
+    else if (i >= 0) cart[i].qty = n;
     else cart.push({ code, size, qty: n });
+    return true;
   }
   function addMany(slugs) {
     const list = [...new Set(slugs.filter(Boolean))];
-    list.forEach((s) => add(bySlug[s].code, sizesOf(bySlug[s])[0]));
+    const ok = list.map((s) => { const c = bySlug[s], z = sizesOf(c)[0]; return setQty(c.code, z, qtyOf(c.code, z) + 1); });
     saveCart();
-    toast(`${list.length} ${list.length === 1 ? "colour" : "colours"} added, 1 packet each`);
+    if (ok.every(Boolean)) toast(`${list.length} ${list.length === 1 ? "colour" : "colours"} added, 1 packet each`);
   }
   const priceOf = (l) => packsOf(byCode[l.code])[l.size];
   const total = () => cart.reduce((sum, l) => sum + priceOf(l) * l.qty, 0);
@@ -230,10 +244,17 @@
   // A custom order can be sent on its own, without any packets in the cart.
   const NOTE_KEY = "yuki-colours-note";
   const note = () => $("orderNote").value.trim();
+  const PLACES = { elegance: "Elegance Apartments", near: "Within 2 km" };
+  const place = () => document.querySelector("[name=where]:checked")?.value;
+  // Rupees still needed for free delivery. Only for "Within 2 km"; a custom order on its own has no price yet.
+  const shortBy = () => (place() === "near" && cart.length ? Math.max(0, SHOP.minOrder - total()) : 0);
   const showCheckout = () => {
+    const short = shortBy();
     $("checkout").disabled = !cart.length && !note();
-    $("cartNote").textContent = (SHOP.pricesAreSamples ? "Sample prices. " : "") +
-      (note() ? "Your custom request is not in this total. We confirm its price and delivery charges on WhatsApp." : "Delivery charges are confirmed on WhatsApp.");
+    $("cartMin").hidden = !short;
+    $("cartMin").textContent = short ? `Delivery charges may apply on orders below ${rupee(SHOP.minOrder)}. We will let you know on WhatsApp. Add ${rupee(short)} more for free delivery.` : "";
+    $("cartNote").textContent = (SHOP.pricesAreSamples ? "Sample prices. " : "") + (note() ? "Your custom request is not in this total. We confirm its price on WhatsApp. " : "");
+    $("custFlat").placeholder = place() === "near" ? "House no., street" : "e.g. B2-117";
   };
   try { $("orderNote").value = localStorage.getItem(NOTE_KEY) || ""; } catch { /* private mode */ }
   $("orderNote").addEventListener("input", () => {
@@ -241,7 +262,27 @@
     showCheckout();
   });
 
+  // Place, name and flat or house number, remembered on this device for the next order.
+  const WHO = ["custName", "custFlat"];
+  const WHO_KEY = "yuki-colours-customer";
+  const who = (id) => $(id).value.trim();
+  const showMissing = (id, missing) => { $(id).setAttribute("aria-invalid", missing); $(id + "Err").hidden = !missing; };
+  try {
+    const saved = JSON.parse(localStorage.getItem(WHO_KEY) || "{}") || {};
+    for (const id of WHO) if (typeof saved[id] === "string") $(id).value = saved[id];
+    for (const r of document.getElementsByName("where")) r.checked = r.value === saved.where;
+  } catch { /* private mode */ }
+  function saveWho() {
+    try { localStorage.setItem(WHO_KEY, JSON.stringify({ where: place(), ...Object.fromEntries(WHO.map((k) => [k, $(k).value])) })); } catch { /* private mode */ }
+  }
+  for (const id of WHO) $(id).addEventListener("input", () => {
+    if (who(id)) showMissing(id, false);
+    saveWho();
+  });
+  $("where").addEventListener("change", () => { showMissing("where", false); saveWho(); showCheckout(); });
+
   function showCart() {
+    showCounts();
     const count = cart.reduce((n, l) => n + l.qty, 0);
     $("cartCount").textContent = count;
     $("cartBtn").setAttribute("aria-label", `Open cart, ${count} ${count === 1 ? "pack" : "packs"}`);
@@ -252,7 +293,7 @@
       : cart.map((l, i) => {
           const c = byCode[l.code];
           return `<li><img src="${photo(c)}" alt="" />
-            <div><h3>${c.name}</h3><small>${c.code}, ${l.size}, ${rupee(priceOf(l))}</small>
+            <div><h3>${c.name}</h3><small>${c.code}, ${weight(l.size)}, ${rupee(priceOf(l))}</small>
               <div class="qty"><button type="button" data-i="${i}" data-step="-1" aria-label="One less ${c.name}">−</button><span>${l.qty}</span><button type="button" data-i="${i}" data-step="1" aria-label="One more ${c.name}">+</button></div></div>
             <div class="cart__end">${rupee(priceOf(l) * l.qty)}<button type="button" class="remove" data-i="${i}" data-step="0" aria-label="Remove ${c.name}">Remove</button></div></li>`;
         }).join("");
@@ -261,8 +302,7 @@
     const b = e.target.closest("[data-step]");
     if (!b) return;
     const { i, step } = b.dataset, line = cart[i];
-    line.qty = step === "0" ? 0 : line.qty + Number(step);
-    if (line.qty < 1) cart.splice(i, 1);
+    setQty(line.code, line.size, step === "0" ? 0 : line.qty + Number(step));
     saveCart();
     // The list was redrawn, so put keyboard focus back where it was.
     ($("cartItems").querySelector(`[data-i="${i}"][data-step="${step}"]`) || $("cartClose")).focus();
@@ -272,9 +312,16 @@
   $("cart").addEventListener("click", (e) => { if (e.target === $("cart")) $("cart").close(); });
 
   $("checkout").addEventListener("click", () => {
+    const missing = WHO.filter((id) => !who(id));
+    for (const id of WHO) showMissing(id, missing.includes(id));
+    showMissing("where", !place());
+    // Bring the first gap to the middle of the cart, so its message shows too.
+    const goTo = (id) => { $(id).scrollIntoView({ block: "center" }); $(id).focus({ preventScroll: true }); };
+    if (!place()) return goTo("whereElegance");
+    if (missing.length) return goTo(missing[0]);
     const lines = cart.map((l) => {
       const c = byCode[l.code];
-      return `• ${c.code} ${c.name}, ${l.size} x ${l.qty} = ${rupee(priceOf(l) * l.qty)}`;
+      return `• ${c.code} ${c.name}, ${weight(l.size)} x ${l.qty} = ${rupee(priceOf(l) * l.qty)}`;
     });
     const parts = [];
     if (cart.length) {
@@ -284,7 +331,8 @@
     } else {
       parts.push(`Hi ${SHOP.name}, I have a custom order / message:\n${note()}`);
     }
-    parts.push(`Please confirm stock, ${note() ? "price for the custom request" : "delivery area"} and delivery charges.`);
+    parts.push(`Deliver to: ${PLACES[place()]}\nName: ${who("custName")}\nFlat / House No: ${who("custFlat")}`);
+    parts.push(`Please confirm stock${note() ? ", price for the custom request" : ""} and ${shortBy() ? `delivery charges (order is below ${rupee(SHOP.minOrder)})` : "delivery"}.`);
     const msg = parts.join("\n\n");
     window.open(`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   });

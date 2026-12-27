@@ -7,4 +7,4 @@ A static website (HTML/CSS/JS, no build step). Open `index.html` in a browser to
 - `images/colours`, `images/texture`: product photos and powder close-ups
 - `deploy/docker-compose.yml`: hosting on the VPS, same method as MS Foods
 
-The price is also written in two sentences in `index.html`.
+Prices and delivery terms are also written out in `index.html`.
