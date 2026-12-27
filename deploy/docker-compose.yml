@@ -16,9 +16,7 @@ services:
       - traefik.http.routers.yukicolours.entrypoints=websecure
       - traefik.http.routers.yukicolours.tls.certresolver=letsencrypt
       - traefik.http.routers.yukicolours.service=yukicolours
-      # Turn these on once DNS for yukicolours.vjsolutions.tech points to the VPS,
-      # then run "docker compose up -d". Before that, the HTTPS certificate fails.
-      # - traefik.http.routers.yukicolours-domain.rule=Host(`yukicolours.vjsolutions.tech`)
-      # - traefik.http.routers.yukicolours-domain.entrypoints=websecure
-      # - traefik.http.routers.yukicolours-domain.tls.certresolver=letsencrypt
-      # - traefik.http.routers.yukicolours-domain.service=yukicolours
+      - traefik.http.routers.yukicolours-domain.rule=Host(`yukicolours.vjsolutions.tech`)
+      - traefik.http.routers.yukicolours-domain.entrypoints=websecure
+      - traefik.http.routers.yukicolours-domain.tls.certresolver=letsencrypt
+      - traefik.http.routers.yukicolours-domain.service=yukicolours
