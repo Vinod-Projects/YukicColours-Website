@@ -3,7 +3,8 @@
   const $ = (id) => document.getElementById(id);
   const bySlug = Object.fromEntries(COLOURS.map((c) => [c.slug, c]));
   const byCode = Object.fromEntries(COLOURS.map((c) => [c.code, c]));
-  const sizes = Object.keys(SHOP.packs);
+  const packsOf = (c) => c.packs || SHOP.packs; // White has its own size and price
+  const sizesOf = (c) => Object.keys(packsOf(c));
   const rupee = (n) => "₹" + n.toLocaleString("en-IN");
   const photo = (c) => `images/colours/${c.slug}.jpg`;
   const powder = (c) => `background:${c.hex} url(images/texture/${c.slug}.jpg)`;
@@ -121,14 +122,16 @@
   /* ---------- Colour menu ---------- */
   let family = "all", query = "";
   const chosen = {}; // pack size picked per colour, kept while filtering
+  const MAX = 99; // most packets the counter on a card goes up to
 
   $("grid").innerHTML = COLOURS.map((c) => `
     <article class="card" id="${c.slug}" data-code="${c.code}">
       <div class="card__img"><img src="${photo(c)}" alt="Bag of ${c.name.toLowerCase()} rangoli powder" loading="lazy" width="640" height="800" /></div>
       <h3>${c.name}</h3>
       <div class="codes"><b>${c.code}</b><button type="button" class="hex" data-hex="${c.hex}" aria-label="Copy shade code ${c.hex}"><i style="background:${c.hex}"></i>${c.hex}</button></div>
-      ${sizes.length === 1 ? `<p class="pack">${sizes[0]} packet</p>` : `<div class="sizes" role="group" aria-label="Pack size">${sizes.map((s, i) => `<button type="button" class="size" data-size="${s}" aria-pressed="${i === 0}">${s}</button>`).join("")}</div>`}
-      <div class="buy"><span class="price">${rupee(SHOP.packs[sizes[0]])}</span><button type="button" class="btn btn--main" data-add aria-label="Add ${c.name} to cart">Add</button></div>
+      ${sizesOf(c).length === 1 ? "" : `<div class="sizes" role="group" aria-label="Pack size">${sizesOf(c).map((s, i) => `<button type="button" class="size" data-size="${s}" aria-pressed="${i === 0}">${s}</button>`).join("")}</div>`}
+      <p class="pack"><span class="pack__size">${sizesOf(c)[0]} packet</span><span class="price">${rupee(packsOf(c)[sizesOf(c)[0]])}</span></p>
+      <div class="buy"><div class="step" role="group" aria-label="Packets of ${c.name}"><button type="button" data-count="-1" aria-label="One less" disabled>−</button><span class="count" aria-live="polite">1</span><button type="button" data-count="1" aria-label="One more">+</button></div><button type="button" class="btn btn--main" data-add aria-label="Add ${c.name} to cart">Add</button></div>
     </article>`).join("");
 
   function showGrid() {
@@ -150,6 +153,12 @@
   $("tabs").addEventListener("click", (e) => { const t = e.target.closest(".tab"); if (t) { family = t.dataset.family; showGrid(); } });
   $("search").addEventListener("input", (e) => { query = e.target.value; if (query) family = "all"; showGrid(); });
 
+  const countOf = (card) => Number(card.querySelector(".count").textContent);
+  function setCount(card, n) {
+    card.querySelector(".count").textContent = n;
+    card.querySelector('[data-count="-1"]').disabled = n <= 1;
+    card.querySelector('[data-count="1"]').disabled = n >= MAX;
+  }
   $("grid").addEventListener("click", async (e) => {
     const card = e.target.closest(".card"), btn = e.target.closest("button");
     if (!card || !btn) return;
@@ -157,14 +166,18 @@
     if (btn.dataset.size) {
       chosen[c.code] = btn.dataset.size;
       for (const b of card.querySelectorAll(".size")) b.setAttribute("aria-pressed", b === btn);
-      card.querySelector(".price").textContent = rupee(SHOP.packs[btn.dataset.size]);
+      card.querySelector(".pack__size").textContent = `${btn.dataset.size} packet`;
+      card.querySelector(".price").textContent = rupee(packsOf(c)[btn.dataset.size]);
+    } else if (btn.dataset.count) {
+      setCount(card, countOf(card) + Number(btn.dataset.count));
     } else if (btn.dataset.hex) {
       try { await navigator.clipboard.writeText(c.hex); toast(`${c.hex} copied`); }
       catch { toast(`${c.name} is ${c.hex}`); }
     } else {
-      const size = chosen[c.code] || sizes[0];
-      add(c.code, size); saveCart();
-      toast(`${c.name} (${size}) added`);
+      const size = chosen[c.code] || sizesOf(c)[0], n = countOf(card);
+      add(c.code, size, n); saveCart();
+      setCount(card, 1);
+      toast(`${n} x ${c.name} (${size}) added`);
     }
   });
 
@@ -193,21 +206,22 @@
   let cart = [];
   try {
     cart = JSON.parse(localStorage.getItem(KEY) || "[]")
-      .filter((l) => byCode[l.code] && SHOP.packs[l.size] !== undefined && Number.isInteger(l.qty) && l.qty > 0);
+      .filter((l) => byCode[l.code] && packsOf(byCode[l.code])[l.size] !== undefined && Number.isInteger(l.qty) && l.qty > 0);
   } catch { cart = []; }
 
-  function add(code, size) {
+  function add(code, size, n = 1) {
     const line = cart.find((l) => l.code === code && l.size === size);
-    if (line) line.qty++;
-    else cart.push({ code, size, qty: 1 });
+    if (line) line.qty += n;
+    else cart.push({ code, size, qty: n });
   }
   function addMany(slugs) {
     const list = [...new Set(slugs.filter(Boolean))];
-    list.forEach((s) => add(bySlug[s].code, sizes[0]));
+    list.forEach((s) => add(bySlug[s].code, sizesOf(bySlug[s])[0]));
     saveCart();
-    toast(`${list.length} ${list.length === 1 ? "colour" : "colours"} added, ${sizes[0]} each`);
+    toast(`${list.length} ${list.length === 1 ? "colour" : "colours"} added, 1 packet each`);
   }
-  const total = () => cart.reduce((sum, l) => sum + SHOP.packs[l.size] * l.qty, 0);
+  const priceOf = (l) => packsOf(byCode[l.code])[l.size];
+  const total = () => cart.reduce((sum, l) => sum + priceOf(l) * l.qty, 0);
 
   function saveCart() {
     try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch { /* private mode: the cart lasts for this visit */ }
@@ -238,9 +252,9 @@
       : cart.map((l, i) => {
           const c = byCode[l.code];
           return `<li><img src="${photo(c)}" alt="" />
-            <div><h3>${c.name}</h3><small>${c.code}, ${l.size}, ${rupee(SHOP.packs[l.size])}</small>
+            <div><h3>${c.name}</h3><small>${c.code}, ${l.size}, ${rupee(priceOf(l))}</small>
               <div class="qty"><button type="button" data-i="${i}" data-step="-1" aria-label="One less ${c.name}">−</button><span>${l.qty}</span><button type="button" data-i="${i}" data-step="1" aria-label="One more ${c.name}">+</button></div></div>
-            <div class="cart__end">${rupee(SHOP.packs[l.size] * l.qty)}<button type="button" class="remove" data-i="${i}" data-step="0" aria-label="Remove ${c.name}">Remove</button></div></li>`;
+            <div class="cart__end">${rupee(priceOf(l) * l.qty)}<button type="button" class="remove" data-i="${i}" data-step="0" aria-label="Remove ${c.name}">Remove</button></div></li>`;
         }).join("");
   }
   $("cartItems").addEventListener("click", (e) => {
@@ -260,7 +274,7 @@
   $("checkout").addEventListener("click", () => {
     const lines = cart.map((l) => {
       const c = byCode[l.code];
-      return `• ${c.code} ${c.name}, ${l.size} x ${l.qty} = ${rupee(SHOP.packs[l.size] * l.qty)}`;
+      return `• ${c.code} ${c.name}, ${l.size} x ${l.qty} = ${rupee(priceOf(l) * l.qty)}`;
     });
     const parts = [];
     if (cart.length) {

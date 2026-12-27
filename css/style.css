@@ -119,10 +119,16 @@ p { margin: 0; }
 .size { min-height: 44px; padding: 4px 2px 0; border: 2px solid var(--line); border-radius: 8px; background: #fff; font-size: .95rem; font-weight: 500; }
 .size:hover { border-color: var(--ink); }
 .size[aria-pressed=true] { border-color: var(--ink); background: #f0eef3; font-weight: 600; }
-.pack { color: var(--muted); margin-bottom: 8px; }
-.buy { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+.pack { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: auto 0 8px; }
+.pack__size { color: var(--muted); }
+.buy { display: flex; flex-wrap: wrap; gap: 8px; }
+.step { display: grid; grid-template-columns: 40px minmax(28px, 1fr) 40px; flex: 1 1 108px; border: 2px solid var(--line); border-radius: 8px; }
+.step button { min-height: 40px; padding: 0; border: 0; border-radius: 6px; background: none; font-size: 1.35rem; line-height: 1; }
+.step button:hover:not(:disabled) { background: #f0eef3; }
+.step button:disabled { opacity: .35; cursor: not-allowed; }
+.count { align-self: center; padding-top: 3px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .price { font: 700 1.5rem/1 var(--display); padding-top: .22em; }
-.buy .btn { min-height: 44px; padding: 11px 16px 6px; }
+.buy .btn { flex: 1 1 56px; min-height: 44px; padding: 11px 8px 6px; }
 .empty { padding: 32px 0; font-size: 1.15rem; }
 .fine { margin-top: 32px; color: var(--muted); font-size: .95rem; max-width: 70ch; }
 
@@ -208,7 +214,9 @@ p { margin: 0; }
   .topbar__more { display: none; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
   .search { flex-basis: 100%; }
-  .buy { flex-direction: column; align-items: stretch; gap: 6px; }
+  .buy { gap: 6px; }
+  .step { grid-template-columns: 34px minmax(24px, 1fr) 34px; flex-basis: 96px; }
+  .buy .btn { flex-basis: 48px; padding-inline: 4px; }
   .hero__art { order: 0; }
 }
 @media (max-width: 520px) { .sets__grid { grid-template-columns: 1fr; } .drop__menu img { width: 40px; height: 40px; } }

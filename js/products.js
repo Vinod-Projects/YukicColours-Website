@@ -4,17 +4,18 @@ const SHOP = {
   name: "Yuki Colours",
   whatsapp: "918688660050", // country code + number, digits only
 
-  // Pack size and price in rupees, the same for every colour.
+  // Pack size and price in rupees, for every colour that has no "packs" of its own below.
   // To sell more sizes, add them here, e.g. { "200g": 10, "1kg": 45 }.
   packs: { "200g": 10 },
   pricesAreSamples: false, // true shows "Sample prices" notes on the site
 };
 
 // The colour menu. "hex" is the shade measured from each product photo.
+// Give a colour its own size and price with "packs", as White has.
 // To add a colour: put a photo in images/colours, a powder close-up in
 // images/texture (same file name), and add a line here.
 const COLOURS = [
-  { code: "YC-01", slug: "white",        name: "White",        hex: "#CAC1B8", family: "neutral" },
+  { code: "YC-01", slug: "white",        name: "White",        hex: "#CAC1B8", family: "neutral", packs: { "500g": 20 } },
   { code: "YC-02", slug: "lemon-yellow", name: "Lemon Yellow", hex: "#CCB302", family: "yellow" },
   { code: "YC-03", slug: "orange-red",   name: "Orange Red",   hex: "#DF452A", family: "yellow" },
   { code: "YC-04", slug: "rani-pink",    name: "Rani Pink",    hex: "#CC2362", family: "pink" },
