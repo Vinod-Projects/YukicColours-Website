@@ -179,6 +179,11 @@ p { margin: 0; }
 .footer p, .footer address { font-style: normal; color: #dcd9e2; margin-top: 4px; }
 .footer__logo { display: block; width: 190px; padding: 10px; border-radius: 12px; background: #fff; margin-bottom: 14px; }
 .footer p a { display: inline-block; padding-block: 6px; }
+.feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
+.feedback p { margin-top: 0; }
+.feedback b { color: #fff; }
+.btn--sun { background: var(--yellow); color: var(--floor); text-decoration: none; }
+.btn--sun:hover { background: #fff; }
 .strip { display: flex; height: 26px; margin-top: 44px; }
 .strip i { flex: 1; background-size: 90px; }
 .legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-block: 12px; padding-right: 84px; }

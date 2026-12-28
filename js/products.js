@@ -31,6 +31,7 @@ const COLOURS = [
   { code: "YC-13", slug: "parrot-green", name: "Parrot Green", hex: "#70C165", family: "green" },
   { code: "YC-14", slug: "maroon",       name: "Maroon",       hex: "#593336", family: "pink" },
   { code: "YC-15", slug: "black",        name: "Black",        hex: "#3D3D3D", family: "neutral" },
+  { code: "YC-16", slug: "lime-green",   name: "Lime Green",   hex: "#A4C244", family: "green" },
 ];
 
 const FAMILIES = {
