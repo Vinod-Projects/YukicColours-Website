@@ -337,6 +337,8 @@
     window.open(`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   });
 
+  window.YUKI = { toast, addMany, powder }; // used by photo.js
+
   /* ---------- Start ---------- */
   $("sampleNote").hidden = !SHOP.pricesAreSamples;
   $("strip").innerHTML = COLOURS.map((c) => `<i style="${powder(c)}"></i>`).join("");

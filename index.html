@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Tammudu+2:wght@600;700;800&family=Oleo+Script+Swash+Caps:wght@700&family=Hind+Guntur:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=11" />
+  <link rel="stylesheet" href="css/style.css?v=12" />
 </head>
 <body>
   <a class="skip" href="#colours">Skip to the colour menu</a>
@@ -35,6 +35,7 @@
           <div class="drop__menu" id="dropMenu"></div>
         </div>
         <a href="#try">Try a rangoli</a>
+        <a href="#photo">Use your photo</a>
         <a href="#sets">Colour sets</a>
         <a href="#order">How to order</a>
         <a href="#contact">Contact</a>
@@ -67,6 +68,47 @@
           </div>
           <div class="hero__art" id="rangoli"></div>
         </div>
+      </div>
+    </section>
+
+    <section class="photo" id="photo">
+      <div class="wrap">
+        <h2>Try our colours on your own rangoli</h2>
+        <p class="photo__lead">Upload or take a photo of your design, on paper or on the floor, and see how it looks in Yuki colours.</p>
+        <div class="photo__start" id="photoStart">
+          <button class="btn btn--main" type="button" data-photo="pick">Upload a photo</button>
+          <button class="btn btn--line" type="button" data-photo="take">Take a photo</button>
+          <p>Clear lines and even light work best. Your photo stays on your device and is not sent to us.</p>
+        </div>
+        <div class="photo__work" id="photoWork" hidden>
+          <div class="photo__pic">
+            <canvas id="photoCanvas" tabindex="0" role="application" aria-label="Your rangoli photo. Use the arrow keys to move and Enter to colour." aria-describedby="photoHint"></canvas>
+          </div>
+          <div class="photo__side">
+            <p class="photo__hint" id="photoHint" aria-live="polite"></p>
+            <div class="palette" id="photoPalette" role="group" aria-label="Pick a colour for your photo"></div>
+            <p class="picked" id="photoPicked" aria-live="polite"></p>
+            <div class="photo__tools" id="photoTools" role="group" aria-label="Tool">
+              <button type="button" class="tab" data-tool="fill">Fill</button>
+              <button type="button" class="tab" data-tool="brush">Brush</button>
+              <button type="button" class="tab" data-tool="erase">Eraser</button>
+            </div>
+            <div class="photo__range" id="photoReachRow"><label for="photoReach">Fill area</label><span aria-hidden="true">Less</span><input id="photoReach" type="range" min="1" max="10" value="5" aria-describedby="photoReachHelp" /><span aria-hidden="true">More</span>
+              <p id="photoReachHelp">Colour going over the lines? Slide to Less. Leaving patches? Slide to More.</p></div>
+            <div class="photo__range" id="photoSizeRow" hidden><label for="photoSize">Size</label><span aria-hidden="true">Small</span><input id="photoSize" type="range" min="4" max="50" value="16" /><span aria-hidden="true">Big</span></div>
+            <div class="photo__cta">
+              <button class="btn btn--line" id="photoUndo" type="button">Undo</button>
+              <button class="btn btn--line" id="photoClear" type="button">Clear</button>
+              <button class="btn btn--line" id="photoCompare" type="button" aria-pressed="false">See original</button>
+              <button class="btn btn--line" id="photoSave" type="button">Save picture</button>
+              <button class="btn btn--main" id="photoAdd" type="button">Add these colours to cart</button>
+            </div>
+            <p class="photo__change">Another design? <button type="button" data-photo="pick">Upload a photo</button> or <button type="button" data-photo="take">take one</button></p>
+          </div>
+        </div>
+        <input id="photoFile" type="file" accept="image/*" hidden />
+        <input id="photoCamera" type="file" accept="image/*" capture="environment" hidden />
+        <p class="fine">This is a preview. Real powder can look a little lighter or darker on your floor.</p>
       </div>
     </section>
 
@@ -173,10 +215,16 @@
     </div>
   </dialog>
 
+  <dialog class="webcam" id="webcam" aria-label="Take a photo of your rangoli">
+    <video id="webcamVideo" autoplay playsinline muted></video>
+    <div><button class="btn btn--main" id="webcamTake" type="button">Take photo</button><button class="btn btn--line" id="webcamCancel" type="button">Cancel</button></div>
+  </dialog>
+
   <div class="toast" id="toast" role="status"></div>
   <noscript><p class="notice">Turn on JavaScript to see the colour menu, or WhatsApp us on 86886 60050 for the list.</p></noscript>
 
   <script src="js/products.js?v=5"></script>
-  <script src="js/main.js?v=8"></script>
+  <script src="js/main.js?v=9"></script>
+  <script src="js/photo.js?v=1"></script>
 </body>
 </html>

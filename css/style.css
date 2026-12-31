@@ -74,7 +74,7 @@ p { margin: 0; }
 .drop__menu img { width: 48px; height: 48px; object-fit: cover; border-radius: 50%; flex: none; }
 .drop__menu b { display: block; font-weight: 600; }
 .drop__menu small { color: var(--muted); font-size: .875rem; }
-@media (min-width: 961px) {
+@media (min-width: 1121px) {
   .drop__menu { position: absolute; top: 72px; right: max(16px, calc((100vw - 1240px) / 2)); width: min(760px, 100vw - 32px); grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 0 0 12px 12px; box-shadow: 0 18px 40px rgb(33 31 38 / .18); }
 }
 
@@ -103,6 +103,40 @@ p { margin: 0; }
 .ring:hover { stroke: var(--yellow); }
 .ring:focus-visible { stroke: var(--yellow); stroke-width: 6; }
 .pulli { fill: #fff; }
+
+/* Your own rangoli photo */
+.photo { background: #f3f1f5; padding-block: clamp(36px, 5vw, 64px); }
+.photo [hidden] { display: none; }
+.photo__lead { color: var(--muted); max-width: 58ch; }
+.photo__start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; padding: clamp(20px, 3vw, 32px); border: 2px dashed #8b8694; border-radius: 12px; background: #fff; }
+.photo__start p { flex: 1 1 280px; color: var(--muted); }
+.photo__work { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-top: 22px; }
+.photo__pic { display: grid; place-items: center; border-radius: 12px; overflow: hidden; background: var(--floor); }
+.photo__pic canvas { display: block; max-width: 100%; max-height: 74vh; cursor: crosshair; }
+.photo__pic canvas:focus-visible { outline-offset: -3px; }
+.photo__pic .is-brush { touch-action: none; }
+.photo__hint { min-height: 3.1em; font-weight: 500; }
+.photo .palette { margin-top: 12px; }
+.photo .chip { border-color: rgb(0 0 0 / .2); }
+.photo .chip:hover { border-color: var(--ink); }
+.photo .chip[aria-pressed=true] { border-color: #fff; box-shadow: 0 0 0 3px var(--pink); }
+.photo__tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 460px; margin: 12px 0; }
+.photo__range { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 0 10px; max-width: 460px; }
+.photo__range label { font-weight: 600; margin-right: 6px; }
+.photo__range span, .photo__range p { color: var(--muted); font-size: .95rem; }
+.photo__range p { grid-column: 1 / -1; line-height: 1.35; }
+.photo__range input { width: 100%; height: 44px; accent-color: var(--pink); }
+.photo__cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 460px; margin-top: 16px; }
+.photo__cta .btn { padding-inline: 10px; }
+.photo__cta .btn--main { grid-column: 1 / -1; }
+.photo__cta [aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.photo__change { margin-top: 12px; }
+.photo__change button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--pink-dark); text-decoration: underline; }
+.photo .fine { margin-top: 18px; }
+.webcam { width: min(720px, 100vw - 24px); padding: 14px; border: 0; border-radius: 12px; color: var(--ink); }
+.webcam::backdrop { background: rgb(20 19 24 / .7); }
+.webcam video { display: block; width: 100%; max-height: 70vh; border-radius: 8px; background: var(--floor); }
+.webcam div { display: flex; gap: 10px; margin-top: 12px; }
 
 /* Colour menu */
 .menu { padding-block: clamp(40px, 6vw, 80px); }
@@ -238,7 +272,7 @@ p { margin: 0; }
 .toast.is-on { opacity: 1; visibility: visible; translate: -50% 0; }
 
 @media (max-width: 1100px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sets__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 960px) {
+@media (max-width: 1120px) {
   .menu-btn { display: grid; margin-left: -10px; flex: none; }
   .cart-btn { margin-left: auto; }
   .nav { display: none; position: absolute; top: 72px; left: 0; right: 0; max-height: calc(100dvh - 72px); overflow-y: auto; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 18px 40px rgb(33 31 38 / .18); }
@@ -256,6 +290,11 @@ p { margin: 0; }
   .picked { order: 3; text-align: center; margin-bottom: 14px; }
   .hero__art { order: 4; max-width: 520px; width: 100%; margin-inline: auto; }
   .hero__cta { order: 5; justify-content: center; }
+  .photo__work { grid-template-columns: 1fr; }
+  .photo__pic canvas { max-height: 56vh; }
+  .photo .palette, .photo__tools, .photo__range, .photo__cta { max-width: none; }
+  .photo .palette { margin-block: 12px 8px; }
+  .photo .picked { margin-bottom: 0; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .order ol, .footer__in { grid-template-columns: 1fr; }
 }
