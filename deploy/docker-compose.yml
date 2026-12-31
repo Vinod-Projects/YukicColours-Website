@@ -1,8 +1,12 @@
 # Yuki Colours website on the Hostinger VPS (Docker Manager project "yukicolours"),
 # set up the same way as MS Foods.
 # nginx serves the static files in ./site; Traefik adds HTTPS for the hosts below.
+# "visits" counts visitors and serves /admin from ./server. Its password is
+# ADMIN_PASSWORD (at least 10 characters) in /docker/yukicolours/.env, never in this file.
+# The count is kept in the "visits" volume: do not delete it.
 # To publish changes: copy index.html, css, js and images into
-# /docker/yukicolours/site (no restart needed).
+# /docker/yukicolours/site (no restart needed). After changing server/, copy it to
+# /docker/yukicolours/server and run "docker compose restart visits".
 services:
   web:
     image: nginx:1.27-alpine
@@ -20,3 +24,28 @@ services:
       - traefik.http.routers.yukicolours-domain.entrypoints=websecure
       - traefik.http.routers.yukicolours-domain.tls.certresolver=letsencrypt
       - traefik.http.routers.yukicolours-domain.service=yukicolours
+
+  visits:
+    image: node:24-alpine
+    restart: unless-stopped
+    init: true
+    command: node /server/visits.js
+    environment:
+      PORT: "3000"
+      BEHIND_PROXY: "1"
+      DATA_DIR: /data
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+    volumes:
+      - ./server:/server:ro
+      - visits:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.yukicolours-visits.rule=Host(`yukicolours.vjsolutions.tech`) && (Path(`/admin`) || PathPrefix(`/api/`))
+      - traefik.http.routers.yukicolours-visits.priority=1000
+      - traefik.http.routers.yukicolours-visits.entrypoints=websecure
+      - traefik.http.routers.yukicolours-visits.tls.certresolver=letsencrypt
+      - traefik.http.routers.yukicolours-visits.service=yukicolours-visits
+      - traefik.http.services.yukicolours-visits.loadbalancer.server.port=3000
+
+volumes:
+  visits:

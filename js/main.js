@@ -339,7 +339,21 @@
 
   window.YUKI = { toast, addMany, powder }; // used by photo.js
 
+  /* ---------- Visitor count, shown at /admin ----------
+     The ID is random and says nothing about the person. Devices that signed in at /admin are not counted. */
+  function countVisit() {
+    if (location.hostname !== "yukicolours.vjsolutions.tech") return; // only the live site
+    let visitor = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16).padStart(8, "0")).join("");
+    try {
+      if (localStorage.getItem("yuki-staff")) return;
+      visitor = localStorage.getItem("yuki-visitor") || visitor;
+      localStorage.setItem("yuki-visitor", visitor);
+    } catch { /* private mode: counted as a new visitor */ }
+    fetch("/api/visit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ page: "home", visitor }), keepalive: true }).catch(() => {});
+  }
+
   /* ---------- Start ---------- */
+  countVisit();
   $("sampleNote").hidden = !SHOP.pricesAreSamples;
   $("strip").innerHTML = COLOURS.map((c) => `<i style="${powder(c)}"></i>`).join("");
   $("year").textContent = new Date().getFullYear();

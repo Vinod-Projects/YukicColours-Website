@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Visitors | Yuki Colours</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Tammudu+2:wght@700&family=Hind+Guntur:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css?v=12" />
+  <link rel="stylesheet" href="/css/admin.css?v=1" />
+</head>
+<body class="admin">
+  <main class="wrap">
+    <header><h1>Yuki Colours visitors</h1><a href="/">Open the website</a></header>
+    <p class="cart__err" id="error" role="alert" hidden></p>
+    <form id="login" hidden>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <button class="btn btn--main" type="submit">Sign in</button>
+    </form>
+    <section id="report" hidden>
+      <dl class="facts">
+        <div><dt>Today</dt><dd id="today"></dd></div>
+        <div><dt>Last 7 days</dt><dd id="week"></dd></div>
+        <div><dt>Last 30 days</dt><dd id="month"></dd></div>
+      </dl>
+      <table>
+        <thead><tr><th scope="col">Day</th><th scope="col">Visitors</th><th scope="col">Page views</th></tr></thead>
+        <tbody id="days"></tbody>
+      </table>
+      <p class="hint">A visitor is one browser on one phone or computer. Someone who comes back is counted once in each total. Devices that have signed in here are not counted.</p>
+      <button class="btn btn--line" id="logout" type="button">Sign out</button>
+    </section>
+    <noscript><p>Turn on JavaScript to see the visitor count.</p></noscript>
+  </main>
+  <script src="/js/admin.js?v=1"></script>
+</body>
+</html>
